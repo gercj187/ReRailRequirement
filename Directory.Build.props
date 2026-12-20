@@ -1,0 +1,64 @@
+<Project>
+
+  <!--
+    Findet die Derail-Valley-Installation automatisch (gilt für alle Projekte in diesem Ordner).
+
+    Reihenfolge – der erste vorhandene Pfad gewinnt:
+      1. manuell: Umgebungsvariable DV_INSTALL_DIR  oder  dotnet build -p:DvInstall="X:\...\Derail Valley"
+      2. alle Steam-Bibliotheken aus Steam\steamapps\libraryfolders.vdf (Steam-Pfad aus der Registry)
+      3. feste Ausweichpfade auf C: und S:
+  -->
+
+  <PropertyGroup>
+    <DvInstall Condition="'$(DvInstall)' == '' and '$(DV_INSTALL_DIR)' != ''">$(DV_INSTALL_DIR)</DvInstall>
+
+    <!-- Steam-Hauptordner aus der Registry -->
+    <_DvSteam>$([MSBuild]::GetRegistryValue('HKEY_CURRENT_USER\Software\Valve\Steam', 'SteamPath'))</_DvSteam>
+    <_DvSteam Condition="'$(_DvSteam)' == ''">$([MSBuild]::GetRegistryValueFromView('HKEY_LOCAL_MACHINE\SOFTWARE\Valve\Steam', 'InstallPath', null, RegistryView.Registry64, RegistryView.Registry32))</_DvSteam>
+    <_DvSteam>$(_DvSteam.Replace('/', '\'))</_DvSteam>
+
+    <!-- Bibliotheksliste lesen (enthält alle Laufwerke, auf denen Steam-Spiele liegen) -->
+    <_DvVdfFile>$(_DvSteam)\steamapps\libraryfolders.vdf</_DvVdfFile>
+    <_DvVdf Condition="'$(_DvSteam)' != '' and Exists('$(_DvVdfFile)')">$([System.IO.File]::ReadAllText('$(_DvVdfFile)'))</_DvVdf>
+
+    <!-- n-ten "path"-Eintrag herausziehen (leer, wenn es ihn nicht gibt); \\ in der vdf -> \ -->
+    <_DvLib1>$([System.Text.RegularExpressions.Regex]::Replace('$(_DvVdf)', '(?s)^(?:(?:.*?"path"\s*"[^"]*"){0}.*?"path"\s*"([^"]*)".*|.*)$', '$1').Replace('\\', '\'))</_DvLib1>
+    <_DvLib2>$([System.Text.RegularExpressions.Regex]::Replace('$(_DvVdf)', '(?s)^(?:(?:.*?"path"\s*"[^"]*"){1}.*?"path"\s*"([^"]*)".*|.*)$', '$1').Replace('\\', '\'))</_DvLib2>
+    <_DvLib3>$([System.Text.RegularExpressions.Regex]::Replace('$(_DvVdf)', '(?s)^(?:(?:.*?"path"\s*"[^"]*"){2}.*?"path"\s*"([^"]*)".*|.*)$', '$1').Replace('\\', '\'))</_DvLib3>
+    <_DvLib4>$([System.Text.RegularExpressions.Regex]::Replace('$(_DvVdf)', '(?s)^(?:(?:.*?"path"\s*"[^"]*"){3}.*?"path"\s*"([^"]*)".*|.*)$', '$1').Replace('\\', '\'))</_DvLib4>
+    <_DvLib5>$([System.Text.RegularExpressions.Regex]::Replace('$(_DvVdf)', '(?s)^(?:(?:.*?"path"\s*"[^"]*"){4}.*?"path"\s*"([^"]*)".*|.*)$', '$1').Replace('\\', '\'))</_DvLib5>
+    <_DvLib6>$([System.Text.RegularExpressions.Regex]::Replace('$(_DvVdf)', '(?s)^(?:(?:.*?"path"\s*"[^"]*"){5}.*?"path"\s*"([^"]*)".*|.*)$', '$1').Replace('\\', '\'))</_DvLib6>
+
+    <_DvGame>steamapps\common\Derail Valley</_DvGame>
+    <DvInstall Condition="'$(DvInstall)' == '' and '$(_DvSteam)' != '' and Exists('$(_DvSteam)\$(_DvGame)\DerailValley_Data\Managed\Assembly-CSharp.dll')">$(_DvSteam)\$(_DvGame)</DvInstall>
+    <DvInstall Condition="'$(DvInstall)' == '' and '$(_DvLib1)' != '' and Exists('$(_DvLib1)\$(_DvGame)\DerailValley_Data\Managed\Assembly-CSharp.dll')">$(_DvLib1)\$(_DvGame)</DvInstall>
+    <DvInstall Condition="'$(DvInstall)' == '' and '$(_DvLib2)' != '' and Exists('$(_DvLib2)\$(_DvGame)\DerailValley_Data\Managed\Assembly-CSharp.dll')">$(_DvLib2)\$(_DvGame)</DvInstall>
+    <DvInstall Condition="'$(DvInstall)' == '' and '$(_DvLib3)' != '' and Exists('$(_DvLib3)\$(_DvGame)\DerailValley_Data\Managed\Assembly-CSharp.dll')">$(_DvLib3)\$(_DvGame)</DvInstall>
+    <DvInstall Condition="'$(DvInstall)' == '' and '$(_DvLib4)' != '' and Exists('$(_DvLib4)\$(_DvGame)\DerailValley_Data\Managed\Assembly-CSharp.dll')">$(_DvLib4)\$(_DvGame)</DvInstall>
+    <DvInstall Condition="'$(DvInstall)' == '' and '$(_DvLib5)' != '' and Exists('$(_DvLib5)\$(_DvGame)\DerailValley_Data\Managed\Assembly-CSharp.dll')">$(_DvLib5)\$(_DvGame)</DvInstall>
+    <DvInstall Condition="'$(DvInstall)' == '' and '$(_DvLib6)' != '' and Exists('$(_DvLib6)\$(_DvGame)\DerailValley_Data\Managed\Assembly-CSharp.dll')">$(_DvLib6)\$(_DvGame)</DvInstall>
+
+    <!-- feste Ausweichpfade -->
+    <DvInstall Condition="'$(DvInstall)' == '' and Exists('C:\GAMES\Steam\$(_DvGame)\DerailValley_Data\Managed\Assembly-CSharp.dll')">C:\GAMES\Steam\$(_DvGame)</DvInstall>
+    <DvInstall Condition="'$(DvInstall)' == '' and Exists('S:\GAMES\Steam\$(_DvGame)\DerailValley_Data\Managed\Assembly-CSharp.dll')">S:\GAMES\Steam\$(_DvGame)</DvInstall>
+    <DvInstall Condition="'$(DvInstall)' == '' and Exists('S:\SteamLibrary\$(_DvGame)\DerailValley_Data\Managed\Assembly-CSharp.dll')">S:\SteamLibrary\$(_DvGame)</DvInstall>
+    <DvInstall Condition="'$(DvInstall)' == '' and Exists('S:\Steam\$(_DvGame)\DerailValley_Data\Managed\Assembly-CSharp.dll')">S:\Steam\$(_DvGame)</DvInstall>
+    <DvInstall Condition="'$(DvInstall)' == '' and Exists('C:\Program Files (x86)\Steam\$(_DvGame)\DerailValley_Data\Managed\Assembly-CSharp.dll')">C:\Program Files (x86)\Steam\$(_DvGame)</DvInstall>
+
+    <DvInstall>$(DvInstall.TrimEnd('\'))</DvInstall>
+    <DvManaged>$(DvInstall)\DerailValley_Data\Managed</DvManaged>
+
+    <!-- Multiplayer-Mod: aktiv (Mods) oder deaktiviert (Mods.inactive) -->
+    <DvMultiplayer Condition="'$(DvMultiplayer)' == '' and Exists('$(DvInstall)\Mods\Multiplayer\MultiplayerAPI.dll')">$(DvInstall)\Mods\Multiplayer</DvMultiplayer>
+    <DvMultiplayer Condition="'$(DvMultiplayer)' == '' and Exists('$(DvInstall)\Mods.inactive\Multiplayer\MultiplayerAPI.dll')">$(DvInstall)\Mods.inactive\Multiplayer</DvMultiplayer>
+    <DvMultiplayer Condition="'$(DvMultiplayer)' == ''">$(DvInstall)\Mods\Multiplayer</DvMultiplayer>
+  </PropertyGroup>
+
+  <!-- klare Fehlermeldung statt hunderter "Typ nicht gefunden"-Fehler -->
+  <Target Name="DvCheckInstall" BeforeTargets="ResolveAssemblyReferences;CoreCompile">
+    <Error Condition="'$(DvInstall)' == ''"
+           Text="Derail Valley nicht gefunden. Pfad setzen per Umgebungsvariable DV_INSTALL_DIR oder: dotnet build -p:DvInstall=&quot;X:\...\Derail Valley&quot;" />
+    <Message Importance="high" Text="Derail Valley: $(DvInstall)" />
+  </Target>
+
+</Project>

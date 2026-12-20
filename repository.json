@@ -1,0 +1,15 @@
+{
+	"Releases": [
+		{
+			"Id": "ReRailRequirement",
+			"Version": "1.05.00",
+			"DownloadUrl": "https://github.com/gercj187/ReRailRequirement/releases/download/ReRailRequirement/ReRailRequirement_v1.05.00.zip",
+			"changelog": "Complete rework, optimizations, multiplayer integration, all game languages implemented, immersive animated rerailing, full BreakdownCrane animation support, TrainServiceRework compatibility"
+		},
+		{
+			"Id": "ReRailRequirement",
+			"Version": "1.04.00",
+			"DownloadUrl": "https://github.com/gercj187/ReRailRequirement/releases/download/ReRailRequirement/ReRailRequirement_v1.04.00.zip"
+		}
+	]
+}
