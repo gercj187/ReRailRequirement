@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Optionale Multiplayer-Anbindung für ReRailRequirement (AMacro dv-multiplayer, MultiplayerAPI 1.1.0.0).
+    Wird von ReRailRequirement.dll nur geladen, wenn die Multiplayer-Mod aktiv ist (MpCompat).
+    Ohne Multiplayer liegt die DLL einfach unbenutzt im Mod-Ordner.
+  -->
+  <PropertyGroup>
+    <AssemblyName>ReRailRequirement.Multiplayer</AssemblyName>
+    <RootNamespace>ReRailRequirement.Multiplayer</RootNamespace>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>10</LangVersion>
+    <Nullable>disable</Nullable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- landet neben ReRailRequirement.dll in ..\build -->
+    <OutputPath>..\build\</OutputPath>
+    <DebugType>none</DebugType>
+    <!-- Spielpfad ($(DvManaged)) und Multiplayer-Mod ($(DvMultiplayer), Mods oder Mods.inactive)
+         werden automatisch in ..\Directory.Build.props gesucht -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ReRailRequirement\ReRailRequirement.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Nur zum Kompilieren, NICHT mitpacken: bringt die Multiplayer-Mod selbst mit -->
+    <Reference Include="MultiplayerAPI"><HintPath>$(DvMultiplayer)\MultiplayerAPI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(DvManaged)\UnityModManager\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp"><HintPath>$(DvManaged)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityModManager"><HintPath>$(DvManaged)\UnityModManager\UnityModManager.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DV.Utils"><HintPath>$(DvManaged)\DV.Utils.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(DvManaged)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(DvManaged)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+</Project>
